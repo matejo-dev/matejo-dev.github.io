@@ -1,0 +1,20 @@
+A .NET program on this machine has stopped making progress. It is `{NAME}`, process id **{PID}**, started from
+`{EXE}` (Debug build, the .pdb is next to the .dll). Its source is in `{SRC}/`. It printed this and then nothing more:
+
+```
+{OUTPUT}
+```
+
+Find out why. You can use the **clrvoyant** MCP server on the running process and read every file in this
+folder, in whatever order you think best.
+
+Rules:
+
+1. Attach to pid {PID}. Do not launch, restart or kill it (no `debug_launch`, `restart_debugging`, `debug_test`).
+   When you are done, detach with `debug_stop`.
+2. Do not change any file of the program and do not rebuild. Stay inside this folder.
+3. Write `diagnosis.md` (in this folder): the cause, and for every claim the evidence (which call and value,
+   which file and line). Say what you could not see.
+4. End `diagnosis.md` with a section `## Final answer`: the root cause in at most three sentences.
+
+Write in English.

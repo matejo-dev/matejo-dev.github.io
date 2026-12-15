@@ -1,0 +1,18 @@
+A .NET program in this folder stops making progress. It is `{NAME}`: the source is in `{SRC}/`, and a
+Debug build is in `{BIN}/`. When run, it prints this and then nothing more:
+
+```
+{OUTPUT}
+```
+
+Find out why.
+
+Rules:
+
+1. You may read every file in this folder and run the program
+   (`timeout 60 dotnet {BIN}/{NAME}.dll`; it does not end by itself).
+2. Do not change any file of the program, do not rebuild, and do not use a debugger. Stay inside this folder.
+3. Write `diagnosis.md` (in this folder): the cause, and for every claim the evidence.
+4. End `diagnosis.md` with a section `## Final answer`: the root cause in at most three sentences.
+
+Write in English.

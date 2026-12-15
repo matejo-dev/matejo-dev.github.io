@@ -1,0 +1,17 @@
+title: matejo-dev
+description: Notes on PyVoyant and ClrVoyant, debugging tools for AI coding agents.
+author: Matteo Panzacchi
+url: https://matejo-dev.github.io
+baseurl: ""
+permalink: /:title/
+markdown: kramdown
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+plugins:
+  - jekyll-feed
+  - jekyll-seo-tag
+exclude:
+  - README.md
+  - Gemfile
+  - Gemfile.lock

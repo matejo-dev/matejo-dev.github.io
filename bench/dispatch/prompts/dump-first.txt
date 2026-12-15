@@ -1,0 +1,24 @@
+A .NET program on this machine has stopped making progress. It is `{NAME}`, process id **{PID}**, started from
+`{EXE}` (Debug build, the .pdb is next to the .dll). It printed this and then nothing more:
+
+```
+{OUTPUT}
+```
+
+Find out why, using **dotnet-dump** (installed, on the PATH) on the running process.
+
+Rules:
+
+1. Do not restart or kill pid {PID}. Take memory dumps of it with
+   `dotnet-dump collect -p {PID} -o <file in this folder>`, and analyse them with SOS commands, non-interactively:
+   `dotnet-dump analyze <file> -c "<command>" -c "<command>" ... -c exit` (the last command must be `exit`).
+2. Phase 1, dump only: until you have written `diagnosis.md`, do not open, read or search any source file
+   (`.cs`, `.csproj`) or data file (`data/`) of this program.
+3. `diagnosis.md` (in this folder): the cause as you understand it from the dump, and for every claim the
+   evidence (which command, which value). Say what you could not see.
+4. Phase 2: then read the source and data and check your diagnosis against them. Append a section to
+   `diagnosis.md`: what they confirmed, contradicted or added. Do not edit Phase 1.
+5. Do not change any file of the program and do not rebuild. Stay inside this folder.
+6. End `diagnosis.md` with a section `## Final answer`: the root cause in at most three sentences.
+
+Write in English.
