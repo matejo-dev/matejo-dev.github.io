@@ -1,0 +1,121 @@
+Bash | cd <run> && find . -type f | grep -v __pycache__ && cat quoted/README.md && wc -l program-output.txt
+Bash | cd <run> && cat -n program-output.txt; cat quoted/config/*.json; cat stderr.txt result.json prompt.txt | head -50
+Bash | cd <run>/quoted/quoted && for f in *.py; do echo "=== $f"; cat -n $f; done
+Bash | cd <run> && cat -n program-output.txt; cat quoted/config/*.json; cat stderr.txt result.json prompt.txt | head -50
+Bash | cd <run>/quoted/quoted && for f in *.py; do echo "=== $f"; cat -n $f; done
+Bash | cd <run> && ls -la . quoted quoted/updates quoted/inbox; find . -name "*.pyc"; wc -c stderr.txt result.json; python --version
+Bash | cd <run> && python - <<'EOF'
+import re
+from decimal import Decimal as D
+lo,hi=D(0),D(99)
+rows=[]
+for l in open('program-output.txt'):
+    m=re.search(r'(Q-\d+) (\w+)\s+(\S+)\s+(\d+) kg\s+([\d,\.]+) (\w+)',l)
+    if m: rows.append((m[2],m[3],int(m[4]),D(m[5].replace(',','')),m[6]))
+from collections import defaultdict
+g=defaultdict(list)
+for c,lane,w,a,cur in rows: g[(c,lane,cur)].append((w,a))
+for k,v in sorted(g.items()):
+    lo,hi=D(0),D(99)
+    mins=set()
+    for w,a in v:
+        l=(a-D('0.005'))/w; h=(a+D('0.005'))/w
+        # skip min-charge candidates later
+        lo2,hi2=max(lo,l),min(hi,h)
+        if lo2>hi2: mins.add((w,a)); continue
+        lo,hi=lo2,hi2
+    print(k, len(v), 'per_kg*F in [%.7f, %.7f]'%(lo,hi), 'min-charged:',sorted(mins))
+EOF
+Bash | cd <run>/quoted && timeout 30 python -m quoted > <home>/AppData/Local/Temp/claude/s/705640429068/scratchpad/run1.txt 2>&1; echo rc=$?; cat <home>/AppData/Local/Temp/claude/s/705640429068/scratchpad/run1.txt; ls updates inbox
+Bash | python - <<'EOF'
+from decimal import Decimal as D
+lo,hi=D('2.0288194'),D('2.0288201')
+sols=[]
+for j in range(1,7):
+  r=D('0.19')*j; mn=45*j
+  for mi in range(200,1001):
+    m=D(mi)/1000
+    for fxi in range(90000,130000):
+      pass
+EOF
+python - <<'EOF'
+from decimal import Decimal as D, ROUND_HALF_EVEN
+lo,hi=D('2.0288194'),D('2.0288201')
+for j in range(1,7):
+  r=D('0.19')*j; mn=45*j
+  for mi in range(200,1001):
+    m=D(mi)/1000
+    # fx range satisfying
+    a=lo/(r*m); b=hi/(r*m)
+    import math
+    f0=math.ceil(a*10000); f1=math.floor(b*10000)
+    for f in range(f0,f1+1):
+      fx=D(f)/10000
+      if not (9<=fx<=13): continue
+      ok=(mn*m*fx).quantize(D('0.01'))==D('480.51')
+      if ok and (mi%10==0 or mi%25==0): print(r,mn,m,fx)
+EOF
+Bash | python - <<'EOF'
+from decimal import Decimal as D
+import math
+lo,hi=D('2.0288194'),D('2.0288201')
+for j in range(1,9):
+  r=D('0.095')*j; mn=D('22.5')*j
+  for mi in range(100,1001):
+    m=D(mi)/1000
+    a=lo/(r*m); b=hi/(r*m)
+    for f in range(math.ceil(a*10000),math.floor(b*10000)+1):
+      fx=D(f)/10000
+      if 8<=fx<=14 and (mn*m*fx).quantize(D('0.01'))==D('480.51'): print(r,mn,m,fx)
+EOF
+Bash | python - <<'EOF'
+from decimal import Decimal as D
+k1=(D('2.1969698'),D('2.1969750')); k2=(D('2.9340168'),D('2.9340184'))
+def near(lohi,x):
+    lo,hi=lohi; 
+    r=(lo/x).quantize(D('0.01'))
+    return r if lo<=r*x<=hi else None
+for f in range(74000,75001):
+  fx=D(f)/10000
+  for mi in range(700,1001):
+    m=D(mi)/1000
+    a=near(k1,m*fx); b=near(k2,m*fx)
+    if a and b: print(fx,m,a,b)
+EOF
+Bash | cd <run>/quoted && cat > <home>/AppData/Local/Temp/claude/s/705640429068/scratchpad/replay.py <<'EOF'
+import re, sys
+from datetime import date, datetime, UTC
+from decimal import Decimal as D
+sys.path.insert(0, '.')
+from quoted.tariff import RateBook
+from quoted.promotions import Promotions
+from quoted.agreements import Agreements
+from quoted.volumes import Volumes
+from quoted.fx import FxTable
+from quoted.quoting import Quoter
+from quoted.model import Rate, Tier, QuoteRequest
+
+obs = []
+for l in open('../program-output.txt'):
+    m = re.search(r'(Q-\d+) NORDVIK\s+GOT-HAM\s+(\d+) kg\s+([\d,\.]+) SEK', l)
+    if m: obs.append((m[1], int(m[2]), D(m[3].replace(',', ''))))
+
+def scenario(name, revisions, discount):
+    rb = RateBook()
+    for rev, pk, mc in revisions:
+        print(f"  apply rev {rev!r} per_kg={pk} -> {rb.apply(Rate('GOT-HAM', D(pk), D(mc), rev, date(2026,1,1), rev))}")
+    ag = Agreements(); ag.put('NORDVIK', D(discount), 'x')
+    fx = FxTable(); fx.put('SEK', D('11.24'))
+    q = Quoter(rb, Promotions(), ag, Volumes([Tier('base', 0, D(0))]), fx, {'NORDVIK': 'SEK'})
+    bad = [(i, w, a, q.quote(QuoteRequest(i, 'NORDVIK', 'GOT-HAM', w), datetime.now(UTC)).amount) for i, w, a in obs]
+    mism = [b for b in bad if b[2] != b[3]]
+    print(f"{name}: stored per_kg={rb.current('GOT-HAM').per_kg}, agreement share={ag.for_customer('NORDVIK').discount}; "
+          f"{len(obs)-len(mism)}/{len(obs)} logged NORDVIK amounts reproduced exactly")
+    for b in mism[:3]: print('   mismatch', b)
+
+scenario("H1 revision '10' (0.57) rejected after '9' (0.19)", [('9','0.19','45'), ('10','0.57','135')], '5')
+scenario("H1 control: same data, correct rate kept", [('10','0.57','135')], '5')
+scenario("H2 agreement '0.62' meant as 0.62 %", [('1','0.475','112.5')], '0.62')
+EOF
+python <home>/AppData/Local/Temp/claude/s/705640429068/scratchpad/replay.py
+Write | <run>\diagnosis.md

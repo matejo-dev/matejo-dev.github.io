@@ -1,0 +1,5 @@
+Write `diagnosis.md` (in this folder): the cause, and for every claim the evidence (which call and value,
+which file and line). Say what you could not see. End it with a section `## Final answer`: the root cause in
+at most three sentences.
+
+Write in English.

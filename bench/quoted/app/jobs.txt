@@ -1,0 +1,14 @@
+haiku-pyvoyant 1
+opus-pyvoyant 1
+haiku-code 1
+opus-code 1
+haiku-pyvoyant 2
+opus-pyvoyant 2
+haiku-code 2
+opus-code 2
+haiku-pyspy 2
+haiku-pyvoyant 3
+opus-pyvoyant 3
+haiku-code 3
+opus-code 3
+haiku-pyspy 3

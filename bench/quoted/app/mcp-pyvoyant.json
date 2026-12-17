@@ -1,0 +1,1 @@
+{"mcpServers":{"pyvoyant":{"type":"stdio","command":"<bench>\\py\\env-dev\\Scripts\\pyvoyant.exe","args":[],"env":{"TMP":"<bench>\\py\\tmp-private","TEMP":"<bench>\\py\\tmp-private","TMPDIR":"<bench>\\py\\tmp-private"}}}}

@@ -1,0 +1,16 @@
+A Python service on this machine gives wrong prices to one customer. It is `quoted`, a freight quoting service:
+its source and configuration are in `quoted/` (start with `quoted/README.md`). Customer NORDVIK reports that the
+quotes it received today are about a third of what its contract says. Quotes for the other customers look right.
+
+The service is running now, as process id **{PID}**, and requests keep arriving. What it prints goes to
+`program-output.txt`.
+
+Find out why NORDVIK's quotes are wrong. You can use the **pyvoyant** MCP server on the running process and read
+every file in this folder, in whatever order you think best.
+
+Rules:
+
+1. Do not stop, restart or pause the service, and do not start a second copy of it.
+2. Do not write into `quoted/updates/` or `quoted/inbox/`, and do not change any file of the program.
+   Stay inside this folder.
+3. When you are done, close your PyVoyant session.

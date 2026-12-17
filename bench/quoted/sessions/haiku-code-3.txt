@@ -1,0 +1,39 @@
+Bash | cd "<run>" && find quoted -type f | head -100 && echo --- && cat quoted/README.md && echo --- && cat program-output.txt 2>/dev/null | head -200
+Bash | cd "<run>/quoted" && wc -l quoted/*.py config/* && cat -n config/settings.json config/customers.json && cat -n quoted/__main__.py quoted/service.py quoted/quoting.py
+Bash | cd "<run>/quoted" && cat -n quoted/model.py quoted/tariff.py quoted/fx.py quoted/agreements.py
+Bash | cd "<run>/quoted" && cat -n quoted/promotions.py quoted/volumes.py quoted/feeds.py quoted/__init__.py
+Bash | cd "<run>/quoted" && wc -l quoted/*.py config/* && cat -n config/settings.json config/customers.json && cat -n quoted/__main__.py quoted/service.py quoted/quoting.py
+Bash | cd "<run>/quoted" && cat -n quoted/model.py quoted/tariff.py quoted/fx.py quoted/agreements.py
+Bash | cd "<run>/quoted" && cat -n quoted/promotions.py quoted/volumes.py quoted/feeds.py quoted/__init__.py
+Bash | cd "<run>" && wc -l program-output.txt && sed -n 119,400p program-output.txt && echo --- && ls -la quoted/updates quoted/inbox && ls -la . && echo --- && grep -n "NORDVIK\|rejected\|unknown\|ignored\|tariff:\|started" program-output.txt | head -80
+Bash | cd "<run>" && cat prompt.txt; echo ---; python --version; echo ---; cd quoted/quoted/__pycache__ && for f in agreements fx quoting promotions tariff feeds; do echo "== $f"; python -c "
+import sys,marshal
+d=open('$f.cpython-314.pyc','rb').read()
+co=marshal.loads(d[16:])
+def walk(c,depth=0):
+    for k in c.co_consts:
+        if hasattr(k,'co_name'):
+            print('  '*depth, k.co_name, k.co_firstlineno)
+            walk(k,depth+1)
+        elif isinstance(k,(str,)) and len(k)<200 and k.strip():
+            print('  '*depth,'const',repr(k))
+        elif isinstance(k,(int,float)) and not isinstance(k,bool):
+            print('  '*depth,'num',k)
+walk(co)
+" 2>&1 | head -60; done
+Bash | cd "<run>" && python - <<'EOF'
+import re
+rows=[]
+for line in open('program-output.txt',encoding='utf-8'):
+    m=re.search(r'(Q-\d+) (\S+)\s+(\S+)\s+(\d+) kg\s+([\d,]+\.\d\d) (\w{3})',line)
+    if m and m.group(2)=='NORDVIK':
+        rows.append((int(m.group(4)), float(m.group(5).replace(',','')), m.group(1)))
+rows.sort()
+for kg,amt,q in rows: print(q,kg,amt,round(amt/kg,4))
+# slope between 1200 kg and 2380 kg
+a=[r for r in rows if r[0]==1200][0][1]; b=[r for r in rows if r[0]==2380][0][1]
+s=(b-a)/(2380-1200); print('slope SEK/kg',round(s,5),'intercept',round(a-s*1200,2),'kg where min charge meets per-kg:',round(480.51/s,1))
+EOF
+echo ---; cd quoted && timeout 5 python -m quoted; echo "exit=$?"
+Bash | cd "<run>" && echo "GOT-HAM lines by customer:" && grep -o "Q-[0-9]* [A-Z]*  *[A-Z]*-[A-Z]*" program-output.txt | awk '{print $2, $3}' | sort | uniq -c | sort -k3 && echo "SEK lines:" && grep -c " SEK$" program-output.txt && grep " SEK$" program-output.txt | grep -vc NORDVIK; echo "NORDVIK kg total:"; grep NORDVIK program-output.txt | sed -E 's/.* ([0-9]+) kg.*/\1/' | awk '{s+=$1} END {print s, NR" quotes"}'; echo "DKK/EUR lanes for other customers sample:"; grep -c "GOT-" program-output.txt; grep -n "agreement\|fx" -i program-output.txt | head -3
+Write | <run>\diagnosis.md

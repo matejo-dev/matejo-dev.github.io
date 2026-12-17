@@ -1,0 +1,56 @@
+Bash | cd <run>; ls -R; cat quoted/README.md; wc -l program-output.txt
+Bash | cd <run>; cat -n program-output.txt; cat prompt.txt result.json stderr.txt | head -50; cat quoted/config/*.json
+Bash | cd <run>/quoted/quoted; for f in *.py; do echo "=== $f"; cat -n $f; done
+Bash | cd <run>; ls -la --time-style=full-iso . quoted quoted/quoted quoted/quoted/__pycache__ quoted/updates quoted/inbox quoted/config; python --version; python - <<'EOF'
+import marshal,glob,struct,os
+for p in sorted(glob.glob('quoted/quoted/__pycache__/*.pyc')):
+    b=open(p,'rb').read()
+    flags,mtime,size=struct.unpack('<III',b[4:16])
+    src='quoted/quoted/'+os.path.basename(p).split('.')[0]+'.py'
+    st=os.stat(src)
+    print(p,flags,mtime,size,int(st.st_mtime),st.st_size)
+EOF
+Bash | cd <run>/quoted; PYTHONDONTWRITEBYTECODE=1 timeout 30 python -m quoted; echo "exit=$?"; ls -la updates inbox
+Bash | cd <run>; python - <<'EOF'
+import re
+from decimal import Decimal as D
+from collections import defaultdict
+d=defaultdict(list)
+for l in open('program-output.txt'):
+    m=re.match(r'(\S+) (Q-\d+) (\S+)\s+(\S+)\s+(\d+) kg\s+([\d,.]+) (\w+)',l)
+    if m:
+        t,q,c,lane,w,a,cur=m.groups(); w=int(w); a=D(a.replace(',',''))
+        d[(lane,c)].append((q,w,a,a/w))
+for k in sorted(d):
+    pk=[round(x[3],5) for x in d[k]]
+    print(k, d[k][0][2] if False else '', sorted(set(pk)), [ (x[1],x[2]) for x in d[k] if round(x[3],4)!=round(max(pk,key=pk.count),4)])
+EOF
+Bash | cd <run>; python - <<'EOF'
+import re
+from fractions import Fraction as F
+lo,hi=F(0),F(10**9)
+mins=[]
+for l in open('program-output.txt'):
+    m=re.match(r'(\S+) (Q-\d+) (\S+)\s+(\S+)\s+(\d+) kg\s+([\d,.]+) (\w+)',l)
+    if m and m.group(3)=='NORDVIK':
+        w=int(m.group(5)); a=F(m.group(6).replace(',',''))
+        if w<=220: mins.append((w,a)); continue
+        lo=max(lo,(a-F(1,200))/w); hi=min(hi,(a+F(1,200))/w)
+print(float(lo),float(hi), mins)
+print('min/perkg', float(F('480.505')/hi), float(F('480.515')/lo))
+EOF
+Bash | cd <run>/quoted; grep -rn "effective\|revision\|valid_to" --include=*.py quoted; python -B - <<'EOF'
+from datetime import date
+from decimal import Decimal as D
+from quoted.tariff import RateBook
+from quoted.model import Rate
+b=RateBook()
+b.apply(Rate("GOT-HAM",D("0.19"),D("45"),"9",date(2026,1,1),"a"))
+print("r10 after r9 applied:", b.apply(Rate("GOT-HAM",D("0.57"),D("135"),"10",date(2026,12,1),"b")), b.current("GOT-HAM").per_kg)
+b=RateBook()
+b.apply(Rate("X",D("0.57"),D("135"),"10",date(2026,1,1),"a"))
+print("r9 after r10 applied:", b.apply(Rate("X",D("0.19"),D("45"),"9",date(2026,1,1),"b")), b.current("X").per_kg)
+from fractions import Fraction as F
+print("K/0.19 interval:", float(F('2.0288194444444443')/F('0.19')), float(F('2.0288201219512194')/F('0.19')), "min/10.678:", 480.51/10.678)
+EOF
+Write | <run>\diagnosis.md

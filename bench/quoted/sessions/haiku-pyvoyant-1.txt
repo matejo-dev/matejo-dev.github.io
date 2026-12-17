@@ -1,0 +1,13 @@
+Bash | cd "<run>" && find . -type f | head -200 && echo --- && cat quoted/README.md
+Bash | cd "<run>/quoted" && for f in config/customers.json config/settings.json quoted/__main__.py quoted/service.py quoted/quoted.py quoted/model.py quoted/quoting.py quoted/agreements.py quoted/volumes.py quoted/fx.py quoted/promotions.py quoted/tariff.py quoted/feeds.py quoted/__init__.py; do [ -f "$f" ] && { echo "=== $f"; cat -n "$f"; }; done 2>/dev/null; echo; echo "=== program-output"; tail -n 60 ../program-output.txt; echo "=== stderr"; tail -n 20 ../stderr.txt
+Bash | cd "<run>" && wc -l program-output.txt && grep -v -E ' Q-[0-9]{6} ' program-output.txt | head -80; echo ---; grep -c NORDVIK program-output.txt; grep NORDVIK program-output.txt | head -5; echo ---; grep -E 'NORDVIK|GOT' program-output.txt | head -3; cat result.json | head -c 1500; echo; cat prompt.txt | head -c 600
+ToolSearch | {"query": "select:mcp__pyvoyant__list_processes,mcp__pyvoyant__attach,mcp__pyvoyant__get_stacks,mcp__pyvoyant__set_probe,mcp__pyvoyant__get_captures,mcp__pyvoyant__list_probes,mcp__pyvoyant__remove_probe,mcp__pyvoyant__close_session,mcp__pyvoyant__session_status"}
+mcp__pyvoyant__list_processes | {"pythonOnly": true}
+mcp__pyvoyant__attach | {"pid": 46184}
+mcp__pyvoyant__set_probe | {"sessionId": "s1", "file": "quoted/quoting.py", "content": "net = freight * (1 - agreement.discount - tier.discount)", "intervalMs": 100, "maxCaptures": 60, "ttlMs": 120000, "timeoutMs": 15000}
+mcp__pyvoyant__get_stacks | {"sessionId": "s1", "locals": true, "max": 20}
+mcp__pyvoyant__get_captures | {"sessionId": "s1", "afterSeq": 0, "max": 60, "timeoutMs": 20000}
+mcp__pyvoyant__get_captures | {"sessionId": "s1", "afterSeq": 5, "max": 60, "timeoutMs": 30000}
+mcp__pyvoyant__close_session | {"sessionId": "s1"}
+Bash | cd "<run>" && grep -n -E 'tariff:|Q-000(007|150|227|229|231) ' program-output.txt; grep -n 'NORDVIK' program-output.txt | tail -3; grep -c NORDVIK program-output.txt; grep -n 'GOT-HAM' program-output.txt | wc -l; grep -n 'Q-000227\|Q-000231' program-output.txt; cd quoted && grep -n 'revision' quoted/tariff.py quoted/feeds.py quoted/model.py
+Write | <run>\diagnosis.md

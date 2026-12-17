@@ -1,0 +1,31 @@
+11:23:45 start py1-haiku-pyspy-1 model=claude-haiku-5-5 pid=13908 live=yes
+11:29:01 end py1-haiku-pyspy-1 rc=0 alive=yes cost=0.043 turns=16 dur=311s diag=yes
+11:30:04 start py1-haiku-pyvoyant-1 model=claude-haiku-5-5 pid=46184 live=yes
+11:30:05 start py1-opus-pyvoyant-1 model=claude-opus-5-5 pid=40808 live=yes
+11:30:05 start py1-haiku-code-1 model=claude-haiku-5-5 pid=44384 live=no
+11:31:31 end py1-haiku-pyvoyant-1 rc=0 alive=yes cost=0.028 turns=14 dur=80s diag=yes
+11:32:11 start py1-opus-code-1 model=claude-opus-5-5 pid=12856 live=no
+11:33:08 end py1-haiku-code-1 rc=0 alive=n/a cost=0.037 turns=12 dur=180s diag=yes
+11:33:48 start py1-haiku-pyvoyant-2 model=claude-haiku-5-5 pid=28036 live=yes
+11:34:19 end py1-opus-pyvoyant-1 rc=0 alive=yes cost=0.744 turns=18 dur=247s diag=yes
+11:35:00 start py1-opus-pyvoyant-2 model=claude-opus-5-5 pid=36052 live=yes
+11:35:40 end py1-haiku-pyvoyant-2 rc=0 alive=yes cost=0.142 turns=23 dur=106s diag=yes
+11:36:09 end py1-opus-pyvoyant-2 rc=0 alive=yes cost=0.521 turns=10 dur=62s diag=yes
+11:36:20 start py1-haiku-code-2 model=claude-haiku-5-5 pid=31148 live=no
+11:36:38 end py1-opus-code-1 rc=0 alive=n/a cost=0.945 turns=10 dur=265s diag=yes
+11:36:49 start py1-opus-code-2 model=claude-opus-5-5 pid=34568 live=no
+11:37:15 start py1-haiku-pyspy-2 model=claude-haiku-5-5 pid=24248 live=yes
+11:38:35 end py1-haiku-code-2 rc=0 alive=n/a cost=0.030 turns=8 dur=132s diag=yes
+11:39:15 start py1-haiku-pyvoyant-3 model=claude-haiku-5-5 pid=40544 live=yes
+11:39:16 end py1-opus-code-2 rc=0 alive=n/a cost=0.648 turns=11 dur=144s diag=yes
+11:40:13 start py1-opus-pyvoyant-3 model=claude-opus-5-5 pid=45084 live=yes
+11:41:00 end py1-haiku-pyvoyant-3 rc=0 alive=yes cost=0.048 turns=22 dur=94s diag=yes
+11:41:46 start py1-haiku-code-3 model=claude-haiku-5-5 pid=5268 live=no
+11:41:50 end py1-opus-pyvoyant-3 rc=0 alive=yes cost=0.666 turns=16 dur=88s diag=yes
+11:42:31 start py1-opus-code-3 model=claude-opus-5-5 pid=2148 live=no
+11:43:47 end py1-haiku-code-3 rc=0 alive=n/a cost=0.025 turns=10 dur=118s diag=yes
+11:44:27 start py1-haiku-pyspy-3 model=claude-haiku-5-5 pid=35640 live=yes
+11:48:15 end py1-opus-code-3 rc=0 alive=n/a cost=1.156 turns=12 dur=342s diag=yes
+11:54:57 end py1-haiku-pyspy-3 rc=0 alive=yes cost=0.317 turns=26 dur=625s diag=yes
+12:00:05 end py1-haiku-pyspy-2 rc=0 alive=yes cost=0.283 turns=32 dur=1365s diag=yes
+ALL DONE 12:00:06

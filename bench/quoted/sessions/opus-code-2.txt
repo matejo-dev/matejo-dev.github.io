@@ -1,0 +1,37 @@
+Bash | cd <run>; find . -type f | head -50; cat quoted/README.md; wc -l program-output.txt
+Bash | cd <run>; cat -n program-output.txt; cat result.json stderr.txt prompt.txt | head -30; cat quoted/config/*.json
+Bash | cd <run>/quoted/quoted; for f in *.py; do echo "=== $f"; cat -n $f; done
+Bash | cd <run>; cat -n program-output.txt; cat result.json stderr.txt prompt.txt | head -30; cat quoted/config/*.json
+Bash | cd <run>/quoted/quoted; for f in *.py; do echo "=== $f"; cat -n $f; done
+Bash | cd <run>; cat result.json; echo; cat stderr.txt; ls -la --time-style=full-iso quoted quoted/quoted quoted/quoted/__pycache__ quoted/updates quoted/inbox quoted/config; python --version
+Bash | cd <run>; grep NORDVIK program-output.txt | awk '{gsub(",","",$6); printf "%s %5d %9.2f %.6f\n",$2,$5,$6,$6/$5}'; grep -c NORDVIK program-output.txt
+Bash | cd <run>; grep NORDVIK program-output.txt | awk '{gsub(",","",$7); printf "%s %5d %9.2f %.6f\n",$2,$5,$7,$7/$5}'
+Bash | mkdir -p "<home>/AppData/Local/Temp/claude/s/446829063391/scratchpad"; cat > "<home>/AppData/Local/Temp/claude/s/446829063391/scratchpad/probe.py" <<'EOF'
+import json, sys, time
+from pathlib import Path
+root = Path(sys.argv[1])
+u, i = root/"updates", root/"inbox"
+def w(folder, name, doc): (folder/name).write_text(json.dumps(doc), encoding="utf-8")
+# lane A: plain rate. lane B: same rate, promotion delivered twice (redelivery).
+# lane C: revision "9" then "10". lane D: rate effective in the future.
+docs = [
+ ("01.json", {"kind":"rate","id":"r1","lane":"AAA-BBB","per_kg":"1.00","min_charge":"50","revision":"9","effective":"2026-01-01"}),
+ ("02.json", {"kind":"rate","id":"r2","lane":"PRO-MOX","per_kg":"1.00","min_charge":"50","revision":"1","effective":"2026-01-01"}),
+ ("03.json", {"kind":"promotion","id":"p1","lane":"PRO-MOX","factor":"0.70","valid_to":"2027-01-31T00:00:00+00:00"}),
+ ("04.json", {"kind":"promotion","id":"p1","lane":"PRO-MOX","factor":"0.70","valid_to":"2027-01-31T00:00:00+00:00"}),
+ ("05.json", {"kind":"promotion","id":"p1","lane":"PRO-MOX","factor":"0.70","valid_to":"2027-01-31T00:00:00+00:00"}),
+ ("06.json", {"kind":"rate","id":"r3","lane":"AAA-BBB","per_kg":"2.00","min_charge":"50","revision":"10","effective":"2026-12-01"}),
+ ("07.json", {"kind":"agreement","id":"a1","customer":"PCT","discount":"0.67"}),
+ ("08.json", {"kind":"agreement","id":"a2","customer":"SHR","discount":"10"}),
+ ("09.json", {"kind":"rate","id":"r4","lane":"FUT-URE","per_kg":"9.00","min_charge":"50","revision":"1","effective":"2027-06-01"}),
+]
+for n, d in docs: w(u, n, d)
+time.sleep(1.5)
+reqs = [("Q-A","X","AAA-BBB"),("Q-B","X","PRO-MOX"),("Q-C","PCT","AAA-BBB"),("Q-D","SHR","AAA-BBB"),("Q-E","X","FUT-URE")]
+for k,(rid,c,l) in enumerate(reqs): w(i, f"{k:02}.json", {"id":rid,"customer":c,"lane":l,"weight_kg":"1000"})
+EOF
+cd <run>/quoted; (timeout 6 python -m quoted &) ; sleep 0.5; python "<home>/AppData/Local/Temp/claude/s/446829063391/scratchpad/probe.py" . ; sleep 5; ls updates inbox
+Bash | cd <run>; grep -c GOT-HAM program-output.txt; grep GOT-HAM program-output.txt | grep -vc NORDVIK; grep -E ' (SEK|DKK)$' program-output.txt | awk '{print $3,$4,$8}' | sort | uniq -c
+Write | <run>\diagnosis.md
+Edit | <run>\diagnosis.md
+Edit | <run>\diagnosis.md

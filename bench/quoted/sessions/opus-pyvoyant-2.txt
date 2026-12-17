@@ -1,0 +1,11 @@
+Bash | cd "<run>" && find . -type f | grep -v __pycache__ | head -100 && cat quoted/README.md && tail -30 program-output.txt
+Bash | cd "<run>" && cat prompt.txt result.json stderr.txt; head -20 program-output.txt; grep NORDVIK program-output.txt | head; cat quoted/config/*.json; for f in quoted/quoted/*.py; do echo "=== $f"; cat -n $f; done
+ToolSearch | {"query": "select:mcp__pyvoyant__attach,mcp__pyvoyant__set_probe,mcp__pyvoyant__get_captures,mcp__pyvoyant__close_session,mcp__pyvoyant__get_stacks"}
+mcp__pyvoyant__attach | {"pid": 36052}
+ToolSearch | {"query": "select:mcp__pyvoyant__attach,mcp__pyvoyant__set_probe,mcp__pyvoyant__get_captures,mcp__pyvoyant__close_session,mcp__pyvoyant__get_stacks"}
+mcp__pyvoyant__attach | {"pid": "36052"}
+mcp__pyvoyant__set_probe | {"file": "quoted/quoting.py", "content": "amount = (net * self.fx.per_eur(currency)).quantize(CENT)", "intervalMs": 100, "maxCaptures": 40}
+mcp__pyvoyant__get_captures | {"timeoutMs": 20000, "max": 40}
+mcp__pyvoyant__close_session | {}
+Bash | cd "<run>" && grep -E "Q-00017[4-8]|tariff|rejected|ignored" program-output.txt; ls quoted/updates quoted/inbox; python -c "print('9'<='10', '10'<='9', '12'<='9')"
+Write | <run>\diagnosis.md

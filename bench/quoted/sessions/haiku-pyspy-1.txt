@@ -1,0 +1,42 @@
+Bash | cd "<run>" && find . -maxdepth 4 -not -path '*/__pycache__*' | head -200
+Read | <run>/quoted/README.md
+Bash | cd "<run>" && for f in quoted/config/customers.json quoted/config/settings.json quoted/quoted/*.py; do echo "=== $f"; cat -n "$f"; done
+Bash | cd "<run>" && for f in program-output.txt prompt.txt result.json stderr.txt; do echo "=== $f ($(wc -l < "$f") lines)"; cat -n "$f" | head -150; done; ls -la quoted/updates quoted/inbox
+Bash | cd "<run>" && tail -n 8 program-output.txt; echo; date; echo; which py-spy; py-spy --version; tasklist //FI "PID eq 13908" 2>&1 | head -5
+Bash | py-spy dump --pid 13908 --locals 2>&1 | head -300
+Bash | cd "<run>/quoted" && ls -la --time-style=full-iso quoted config; find . -name '__pycache__' -o -name '*.pyc' | head; echo; ls -la --time-style=full-iso ../program-output.txt
+Bash | for i in $(seq 1 60); do py-spy dump --pid 13908 --locals --nonblocking 2>/dev/null > "$TMPDIR/dump_$i.txt"; done; cd "$TMPDIR" && grep -l -E "quote|price_requests" dump_*.txt | head; echo "---"; grep -h -A40 -E "quote \(|price_requests" dump_*.txt | head -150
+Bash | cd "$TMPDIR" && grep -h -E "^\s*(quote|price_requests|Quoter|take_updates|tier|current|for_customer)" dump_*.txt | sort | uniq -c | head; echo "--- sample:"; cat dump_1.txt | head -40; echo; grep -h -E "\(quoted\\\\(quoting|service)\.py" dump_*.txt | sort | uniq -c
+Bash | cd "<run>" && python -I - <<'EOF'
+import re, collections
+rows=[]
+for line in open("program-output.txt",encoding="utf-8"):
+    m=re.match(r"(\d\d:\d\d:\d\d) (Q-\d+) (\w+)\s+(\w+-\w+)\s+(\d+) kg\s+([\d,]+\.\d\d) (\w+)",line)
+    if m: rows.append((m[1],m[2],m[3],m[4],int(m[5]),float(m[6].replace(",","")),m[7]))
+print("quotes parsed:",len(rows), "rejected lines:", sum(1 for l in open("program-output.txt",encoding="utf-8") if "rejected" in l))
+by=collections.defaultdict(list)
+for t,q,c,lane,kg,amt,cur in rows: by[(c,lane)].append((t,kg,amt,q))
+for k in sorted(by):
+    v=by[k]
+    per=[round(a/kg,4) for _,kg,a,_ in v]
+    print(k, "n=",len(v), "min/kg=",min(per),"max/kg=",max(per), "first:",v[0][0], "last:",v[-1][0])
+EOF
+Bash | cd "$TMPDIR" && rm -f hit_*.txt; hits=0; for i in $(seq 1 700); do py-spy dump --pid 13908 --locals --nonblocking > cur.txt 2>/dev/null; if grep -q "quoting.py" cur.txt; then hits=$((hits+1)); cp cur.txt hit_$hits.txt; fi; done; echo "hits=$hits"; ls hit_* 2>/dev/null
+Bash | cd "$TMPDIR" && head -5 cur.txt; grep -c "" cur.txt; py-spy dump --pid 13908 --nonblocking 2>&1 | head -8; tail -n 3 "<run>/program-output.txt"
+Bash | cd "<run>" && python -I - <<'EOF'
+import re, collections
+per=collections.defaultdict(set); n=0; big=[]
+for line in open("program-output.txt",encoding="utf-8"):
+    m=re.match(r"(\d\d:\d\d:\d\d) (Q-\d+) (\w+)\s+(\w+-\w+)\s+(\d+) kg\s+([\d,]+\.\d\d) (\w+)",line)
+    if not m: 
+        if "rejected" in line or "update" in line or "tariff" in line: print("OTHER:",line.strip())
+        continue
+    n+=1
+    kg=int(m[5]); amt=float(m[6].replace(",",""))
+    if m[3]=="NORDVIK" and kg>=300: per[(m[3],m[4])].add(round(amt/kg,4))
+print("quotes:",n)
+print({k:sorted(v) for k,v in per.items()})
+EOF
+tail -n 1 program-output.txt
+Bash | cd "<run>" && grep -n -E "Q-000007 |Q-000079 |Q-000081 |Q-000033 |Q-000167 |^.{9}tariff|Q-000001 " program-output.txt; grep -n "NORDVIK" program-output.txt | tail -n 2; wc -l program-output.txt
+Write | <run>\diagnosis.md

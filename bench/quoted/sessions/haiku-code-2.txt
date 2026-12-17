@@ -1,0 +1,61 @@
+Bash | cd "<run>" && find . -type f | head -200 && echo --- && cat quoted/README.md
+Bash | cd "<run>" && cat -n program-output.txt; echo ---; cat -n quoted/config/customers.json; echo ---; cat -n quoted/config/settings.json; echo ---; for f in quoted/quoted/*.py; do echo "=== $f"; cat -n "$f"; done
+Bash | cd "<run>" && cat -n prompt.txt; echo ---; cat -n stderr.txt; echo ---; cat -n result.json | head -100; echo ---; ls -la quoted/updates quoted/inbox quoted/quoted/__pycache__ quoted/quoted; cd quoted && python -c "import sys;print(sys.version)"
+Bash | cd "<run>" && python - <<'EOF'
+import re,collections
+from decimal import Decimal
+rows=[]
+for line in open('program-output.txt',encoding='utf-8'):
+    m=re.match(r'(\S+) (Q-\d+) (\S+)\s+(\S+)\s+(\d+) kg\s+([\d,]+\.\d+) (\w+)',line)
+    if m:
+        rows.append(dict(t=m[1],id=m[2],cust=m[3],lane=m[4],kg=int(m[5]),amt=float(m[6].replace(',','')),cur=m[7]))
+print(len(rows),'quotes')
+by=collections.defaultdict(list)
+for r in rows: by[(r['lane'],r['cust'])].append(r)
+for k in sorted(by):
+    v=by[k]
+    print(k, [(r['kg'], round(r['amt']/r['kg'],4)) for r in sorted(v,key=lambda r:r['kg'])][:8])
+EOF
+Bash | cd "<run>/quoted/quoted" && python - <<'EOF'
+import struct,os,glob
+for pyc in sorted(glob.glob('__pycache__/*.pyc')):
+    b=open(pyc,'rb').read()
+    magic,flags=b[:4],struct.unpack('<I',b[4:8])[0]
+    mt,size=struct.unpack('<II',b[8:16])
+    src=os.path.basename(pyc).split('.cpython')[0]+'.py'
+    st=os.stat(src)
+    print(pyc, 'flags',flags,'mtime',mt,'size',size,'| src',src,int(st.st_mtime),st.st_size, 'MATCH' if (mt==int(st.st_mtime)%2**32 and size==st.st_size) else 'differs')
+EOF
+echo ---; strings -n 4 __pycache__/agreements.cpython-314.pyc | head -40; echo ---; strings -n 3 __pycache__/quoting.cpython-314.pyc | head -60
+Bash | mkdir -p "<home>/AppData/Local/Temp/claude/s/452510635621/scratchpad" && cat > "<home>/AppData/Local/Temp/claude/s/452510635621/scratchpad/probe.py" <<'EOF'
+import sys
+from datetime import date, datetime, UTC, timedelta
+from decimal import Decimal
+sys.path.insert(0, "<run>/quoted")
+from quoted.model import Rate, Promotion, QuoteRequest
+from quoted.tariff import RateBook
+from quoted.agreements import Agreements
+from quoted.promotions import Promotions
+from quoted.quoting import Quoter
+from quoted.volumes import Volumes
+from quoted.model import Tier
+from quoted.fx import FxTable
+from quoted import feeds
+
+# (a) revision compare is textual
+rb = RateBook()
+mk = lambda rev, p: Rate("X", Decimal(p), Decimal(0), rev, date(2026,12,1), "id"+rev)
+print("a1 apply rev 9 ->", rb.apply(mk("9", "1.0")), "; apply rev 10 ->", rb.apply(mk("10", "2.0")), "; kept per_kg", rb.current("X").per_kg, rb.current("X").revision)
+
+# (b) agreement percent-vs-share heuristic
+for d in ["0.5", "0.65", "1", "1.5", "12.5"]:
+    a = Agreements(); a.put("N", Decimal(d), "s"); print("b discount", d, "-> stored share", a.for_customer("N").discount)
+
+# (c) duplicate promotion deliveries stack
+now = datetime.now(UTC)
+pr = Promotions(); p = Promotion("GOT-HAM", Decimal("0.5"), now+timedelta(days=1), "P1")
+pr.add(p); pr.add(p)
+print("c promotions active factor count", len(pr.active("GOT-HAM", now)), "combined", Decimal("0.5")**len(pr.active("GOT-HAM", now)))
+EOF
+python "<home>/AppData/Local/Temp/claude/s/452510635621/scratchpad/probe.py"
+Write | <run>\diagnosis.md

@@ -1,0 +1,72 @@
+Bash | cd "<run>" && ls -la && ls -laR quoted | head -100
+Read | <run>/quoted/README.md
+Read | <run>/program-output.txt
+Bash | cd "<run>" && ls -la && ls -laR quoted | head -100
+Read | <run>/quoted/README.md
+Read | <run>/program-output.txt
+Bash | cd "<run>/quoted" && for f in quoted/*.py quoted/__main__.py config/*.json; do echo "=== $f"; cat -n "$f"; done
+Bash | cd "<run>/quoted" && (python --version; py -0 2>/dev/null; which python) 2>&1; for f in quoted/__pycache__/*.pyc; do printf '%s ' "$f"; head -c 16 "$f" | od -An -tx1 | tr -d '\n'; echo; done
+Bash | cd "<run>/quoted" && py -3.14 -B -c "
+import marshal, pathlib, struct
+for src in sorted(pathlib.Path('quoted').glob('*.py')):
+    pyc = pathlib.Path('quoted/__pycache__') / (src.stem + '.cpython-314.pyc')
+    data = pyc.read_bytes()
+    mtime, size = struct.unpack('<II', data[8:16])
+    code = compile(src.read_bytes(), str(src), 'exec', dont_inherit=True)
+    same = marshal.dumps(code) == data[16:]
+    print(f'{src.name:16} src_size={src.stat().st_size:5} pyc_size={size:5} mtime_ok={int(src.stat().st_mtime)==mtime or \"n/a\"} bytecode_identical={same}')
+"
+Bash | cd "<run>/quoted" && PY314="$(py -0p 2>/dev/null | grep -i '3.14' | head -1 | awk '{print $NF}')"; echo "found: [$PY314]"; ls "$LOCALAPPDATA/Programs/Python/" 2>/dev/null; ls "$LOCALAPPDATA/Astral" 2>/dev/null; ls "$LOCALAPPDATA/Python" 2>/dev/null
+Bash | cd "<run>/quoted" && python -B -c "
+import pathlib, struct
+for src in sorted(pathlib.Path('quoted').glob('*.py')):
+    pyc = pathlib.Path('quoted/__pycache__') / (src.stem + '.cpython-314.pyc')
+    data = pyc.read_bytes()
+    mtime, size = struct.unpack('<II', data[8:16])
+    st = src.stat()
+    print(f'{src.name:16} src_size={st.st_size:5} pyc_recorded_size={size:5} size_match={st.st_size==size}  src_mtime_match={int(st.st_mtime)==mtime}')
+"
+Bash | cd "<run>" && python -B -c "
+import re
+from decimal import Decimal
+rows=[]
+for line in open('program-output.txt', encoding='utf-8'):
+    m=re.match(r'(\d\d:\d\d:\d\d) (Q-\d+) (\S+)\s+(\S+)\s+(\d+) kg\s+([\d,]+\.\d\d) (\w+)', line)
+    if m: rows.append((m[1],m[2],m[3],m[4],int(m[5]),Decimal(m[6].replace(',','')),m[7]))
+print('quotes parsed:', len(rows), 'of', sum(1 for l in open('program-output.txt',encoding='utf-8') if l[9:12]=='Q-0'))
+from collections import defaultdict
+by=defaultdict(list)
+for r in rows: by[(r[2],r[3])].append(r)
+for (cust,lane),rs in sorted(by.items()):
+    ks=[(r[1],r[0],r[4],round(r[5]/r[4],5)) for r in rs]
+    print(f'{cust:10} {lane:8} n={len(rs):2} per-kg range {min(k[3] for k in ks)}..{max(k[3] for k in ks)}  first={ks[0][1]}@{ks[0][2]}kg last={ks[-1][1]}')
+print()
+for r in by[('NORDVIK','GOT-HAM')]: print(r[0],r[1],r[4],r[5],r[6], round(r[5]/r[4],5))
+"
+Bash | cd "<run>/quoted" && python -B -c "
+from datetime import datetime, UTC, date
+from decimal import Decimal as D
+from quoted.agreements import Agreements
+from quoted.tariff import RateBook
+from quoted.promotions import Promotions
+from quoted.model import Rate, Promotion, Tier
+from quoted.volumes import Volumes
+from quoted.fx import FxTable
+from quoted.quoting import Quoter
+from quoted import feeds
+print('1. agreement heuristic (stored share for entered value):')
+for v in ['0.5','0.67','1','1.5','12.5','66.7']:
+    a=Agreements(); a.put('X', D(v), 's'); print('   entered', v, '-> share', a.for_customer('X').discount)
+print('2. rate revision compare (string):')
+rb=RateBook(); mk=lambda r: Rate('GOT-HAM', D('0.2'), D('45'), r, date(2026,1,1), 'id'+r)
+print('   apply 9 ->', rb.apply(mk('9')), '; apply 10 ->', rb.apply(mk('10')), '; current =', rb.current('GOT-HAM').revision)
+print('3. promotion delivered twice (no dedupe):')
+p=Promotions(); pr=Promotion('GOT-HAM', D('0.58'), datetime(2027,1,1,tzinfo=UTC), 'promo1')
+p.add(pr); p.add(pr); now=datetime.now(UTC)
+f=D(1)
+for x in p.active('GOT-HAM', now): f*=x.factor
+print('   active count', len(p.active('GOT-HAM', now)), 'combined factor', f)
+print('4. effective date of a revision is ignored:')
+rb2=RateBook(); print('   applied future-effective rate:', rb2.apply(Rate('GOT-HAM', D('0.2'), D('45'), '1', date(2027,1,1), 'future')))
+"
+Write | <run>\diagnosis.md

@@ -1,0 +1,20 @@
+Bash | cd "<run>"; find . -type f | grep -v __pycache__ | head -100; cat quoted/README.md; tail -30 program-output.txt
+Bash | cd "<run>/quoted"; for f in config/*.json quoted/*.py; do echo "=== $f"; cat -n $f; done; head -20 ../program-output.txt; cat ../stderr.txt | head
+ToolSearch | {"query": "select:mcp__pyvoyant__attach,mcp__pyvoyant__set_probe,mcp__pyvoyant__get_captures,mcp__pyvoyant__get_stacks,mcp__pyvoyant__close_session,mcp__pyvoyant__remove_probe,mcp__pyvoyant__list_probes"}
+mcp__pyvoyant__attach | {"pid": 45084}
+mcp__pyvoyant__set_probe | {"file": "quoted/quoting.py", "content": "amount = (net * self.fx.per_eur(currency)).quantize(CENT)", "intervalMs": 100, "maxCaptures": 40}
+mcp__pyvoyant__get_captures | {"timeoutMs": 20000, "max": 40}
+Bash | cd "<run>"; grep -nE "Q-00024[5-9]|tariff|rejected|ignored|started" program-output.txt; grep -n "GOT-HAM" program-output.txt | head -3; wc -l program-output.txt; cat result.json prompt.txt 2>/dev/null | head -30
+mcp__pyvoyant__set_probe | {"file": "quoted/tariff.py", "content": "return self._rates[lane]", "maxCaptures": 2}
+mcp__pyvoyant__set_probe | {"file": "quoted/fx.py", "content": "return self._per_eur[currency]", "maxCaptures": 2}
+mcp__pyvoyant__set_probe | {"file": "quoted/agreements.py", "content": "return self._by_customer.get(customer, NO_AGREEMENT)", "maxCaptures": 2}
+mcp__pyvoyant__set_probe | {"file": "quoted/tariff.py", "content": "return self._rates[lane]", "maxCaptures": 2}
+mcp__pyvoyant__set_probe | {"file": "quoted/fx.py", "content": "return self._per_eur[currency]", "maxCaptures": 2}
+mcp__pyvoyant__set_probe | {"file": "quoted/agreements.py", "content": "return self._by_customer.get(customer, NO_AGREEMENT)", "maxCaptures": 2}
+mcp__pyvoyant__remove_probe | {"probeId": "p1"}
+mcp__pyvoyant__get_captures | {"afterSeq": 40, "timeoutMs": 5000, "probeId": "p2", "max": 1}
+mcp__pyvoyant__remove_probe | {"probeId": "p1"}
+mcp__pyvoyant__get_captures | {"afterSeq": 40, "timeoutMs": 5000, "probeId": "p2", "max": 1}
+mcp__pyvoyant__get_captures | {"afterSeq": 41, "timeoutMs": 5000, "max": 10}
+mcp__pyvoyant__close_session | {}
+Write | <run>\diagnosis.md

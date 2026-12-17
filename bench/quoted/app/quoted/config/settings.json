@@ -1,0 +1,8 @@
+{
+  "poll_seconds": 0.2,
+  "volume_tiers": [
+    {"name": "base", "from_kg": 0, "discount": "0"},
+    {"name": "silver", "from_kg": 250000, "discount": "0.03"},
+    {"name": "gold", "from_kg": 1000000, "discount": "0.06"}
+  ]
+}

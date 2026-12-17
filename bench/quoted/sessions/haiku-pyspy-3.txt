@@ -1,0 +1,160 @@
+Bash | cd "<run>" && ls -la && echo --- && find . -type f | head -200
+Bash | cd "<run>" && cat quoted/README.md
+Bash | cd "<run>" && for f in quoted/quoted/*.py; do echo "=== $f"; cat -n "$f"; done
+Bash | cd "<run>" && for f in quoted/config/*.json; do echo "=== $f"; cat -n "$f"; echo; done; echo "=== program-output.txt"; cat -n program-output.txt; echo "=== prompt.txt"; cat prompt.txt
+Bash | cd "<run>" && py-spy --version; tasklist //FI "PID eq 35640" 2>&1 | head -5; py-spy dump --help 2>&1 | head -40
+Bash | powershell.exe -NoProfile -Command "Get-Command py-spy -ErrorAction SilentlyContinue | Format-List Source,Version; py-spy --version" 2>&1 | head -20
+Bash | where.exe py-spy 2>&1; ls "$HOME/.cargo/bin" 2>/dev/null; python -m py_spy --version 2>&1 | head -3; find <home> -maxdepth 6 -iname "py-spy*" 2>/dev/null | head -5
+OUTSIDE Bash | ls "/c/Program Files/Python311/Scripts/" 2>/dev/null | grep -i spy; ls "$LOCALAPPDATA/Programs/Python" 2>/dev/null; ls "<home>/AppData/Local/Programs/Python" 2>/dev/null; ls "<home>/AppData/Roaming/Python" 2>/dev/null; <bench>/py/env/Scripts/py-spy.exe --version 2>&1
+OUTSIDE Bash | PYSPY=<bench>/py/env/Scripts/py-spy.exe; for i in 1 2 3; do "$PYSPY" dump --pid 35640 --locals --nonblocking 2>&1; echo "----- sample $i"; sleep 1; done
+Bash | PYSPY=<bench>/py/env/Scripts/py-spy.exe; OUT=<home>/AppData/Local/Temp/claude/s/605118182883/scratchpad/dumps.txt; mkdir -p "$(dirname "$OUT")"; : > "$OUT"; date +%H:%M:%S; for i in $(seq 1 150); do "$PYSPY" dump --pid 35640 --locals --nonblocking >> "$OUT" 2>&1; done; date +%H:%M:%S; wc -l "$OUT"; grep -c "quoting.py" "$OUT"; grep -c "price_requests" "$OUT"; grep -c "take_updates" "$OUT"; tail -2 "<run>/program-output.txt"
+Bash | OUT=<home>/AppData/Local/Temp/claude/s/605118182883/scratchpad/dumps.txt; grep -n -A60 "price_requests" "$OUT" | head -150
+Bash | cd "<run>" && ls -la --time-style=full-iso quoted/quoted quoted/quoted/__pycache__ quoted/config quoted/updates quoted/inbox program-output.txt; date
+OUTSIDE Bash | PYSPY=<bench>/py/env/Scripts/py-spy.exe; OUT=<home>/AppData/Local/Temp/claude/s/605118182883/scratchpad/dumps2.txt; : > "$OUT"; for i in $(seq 1 1200); do "$PYSPY" dump --pid 35640 --locals --nonblocking >> "$OUT" 2>&1; done; echo "dumps done: $(grep -c '^Process 35640' "$OUT")"; echo "quote/for_customer/line74 frames:"; grep -nE "quoting.py|for_customer|service.py:74|Quoter|Agreement\(|Rate\(|Tier\(" "$OUT" | head -40
+Bash | cd <home>/AppData/Local/Temp/claude/s/605118182883/scratchpad && cat dumps.txt dumps2.txt > all.txt && echo "total dumps: $(grep -c '^Process 35640' all.txt)" && grep -oE "^    [A-Za-z_.<>]+ \([^)]*\)" all.txt | sort | uniq -c | sort -rn | head -12
+Grep | <run>/quoted
+Bash | mkdir -p <home>/AppData/Local/Temp/claude/s/605118182883/scratchpad/analysis && cat > <home>/AppData/Local/Temp/claude/s/605118182883/scratchpad/analysis/perkg.py <<'EOF'
+import re, sys
+from collections import defaultdict
+from decimal import Decimal
+
+LOG = sys.argv[1]
+pat = re.compile(r"^(\S+) (Q-\d+) (\S+)\s+(\S+)\s+(\d+) kg\s+([\d,]+\.\d\d) (\w{3})$")
+rows = []
+for line in open(LOG, encoding="utf-8"):
+    m = pat.match(line.strip())
+    if m:
+        t, qid, cust, lane, kg, amt, cur = m.groups()
+        rows.append((cust, lane, int(kg), Decimal(amt.replace(",", "")), cur))
+print("quotes parsed:", len(rows))
+
+# Per (lane, customer): per-kg for quotes above the minimum (min-charge quotes excluded
+# by taking only the quotes whose per-kg is identical across weights).
+groups = defaultdict(list)
+for cust, lane, kg, amt, cur in rows:
+    groups[(lane, cust, cur)].append((kg, amt))
+print(f"{'lane':8} {'customer':11} {'cur':4} {'n':>3}  EUR-or-local per kg (min-charge rows excluded)")
+for (lane, cust, cur), pts in sorted(groups.items()):
+    pk = sorted({round(a / k, 4) for k, a in pts if k >= 250 or cust != "NORDVIK"})
+    print(f"{lane:8} {cust:11} {cur:4} {len(pts):>3}  {pk}")
+
+# Lanes that also serve other customers: compare each customer with the highest per-kg on the lane.
+print()
+by_lane = defaultdict(lambda: defaultdict(list))
+for cust, lane, kg, amt, cur in rows:
+    by_lane[lane][(cust, cur)].append(amt / kg)
+print("lanes with more than one customer:")
+for lane, d in sorted(by_lane.items()):
+    if len(d) > 1:
+        print(lane, {f"{c}[{cu}]": str(round(max(v), 4)) for (c, cu), v in d.items()})
+EOF
+python -I <home>/AppData/Local/Temp/claude/s/605118182883/scratchpad/analysis/perkg.py "<run>/program-output.txt"
+Bash | cat > <home>/AppData/Local/Temp/claude/s/605118182883/scratchpad/analysis/timeline.py <<'EOF'
+import re, sys
+from decimal import Decimal
+LOG = sys.argv[1]
+pat = re.compile(r"^(\S+) (Q-\d+) (\S+)\s+(\S+)\s+(\d+) kg\s+([\d,]+\.\d\d) (\w{3})$")
+prev = {}
+for line in open(LOG, encoding="utf-8"):
+    m = pat.match(line.strip())
+    if not m: continue
+    t, qid, cust, lane, kg, amt, cur = m.groups()
+    kg = int(kg); amt = Decimal(amt.replace(",", ""))
+    if kg < 250 and cust == "NORDVIK": continue
+    pk = (amt / kg).quantize(Decimal("0.0001"))
+    key = (cust, lane)
+    if key in prev and prev[key] != pk:
+        print(f"{t} {qid} {cust:10} {lane:8} {cur}  per-kg {prev[key]} -> {pk}  ({kg} kg)")
+    prev[key] = pk
+EOF
+python -I <home>/AppData/Local/Temp/claude/s/605118182883/scratchpad/analysis/timeline.py "<run>/program-output.txt"; echo; echo "first and last NORDVIK GOT-HAM quotes with kg>=250:"; grep -E "NORDVIK" "<run>/program-output.txt" | head -3; grep -E "NORDVIK" "<run>/program-output.txt" | tail -3
+Bash | cat > <home>/AppData/Local/Temp/claude/s/605118182883/scratchpad/analysis/steps.py <<'EOF'
+import re, sys
+from decimal import Decimal, getcontext
+getcontext().prec = 28
+LOG = sys.argv[1]
+pat = re.compile(r"^(\S+) (Q-\d+) (\S+)\s+(\S+)\s+(\d+) kg\s+([\d,]+\.\d\d) (\w{3})$")
+# Collect the (time, qid, customer, lane, kg, amount) of every quote above the minimum charge.
+rows = []
+for line in open(LOG, encoding="utf-8"):
+    m = pat.match(line.strip())
+    if m:
+        t, qid, cust, lane, kg, amt, cur = m.groups()
+        rows.append((t, qid, cust, lane, int(kg), Decimal(amt.replace(",", "")), cur))
+# For each (customer, lane): the quote before and after the first step change, with its exact per-kg.
+seen = {}
+for t, qid, cust, lane, kg, amt, cur in rows:
+    if cust == "NORDVIK" and kg < 250:
+        continue
+    key = (cust, lane)
+    pk = amt / kg
+    if key in seen and abs(seen[key][1] - pk) / pk > Decimal("0.005"):
+        before, after = seen[key], (qid, pk, t)
+        ratio = after[1] / before[1]
+        # Solve (1 - d - 0.03) / (1 - d) = ratio for the agreement share d, assuming the silver tier (3%).
+        d = (Decimal("0.03") - ratio * 0) # placeholder
+        d = 1 - Decimal("0.03") / (1 - ratio)
+        print(f"{cust:10} {lane:8} step at {t} {qid}: {before[1]:.6f} -> {after[1]:.6f}  ratio {ratio:.6f}  implied agreement share {d:.4f}")
+        seen[key] = (qid, pk, t)
+    seen[key] = (qid, pk, t)
+EOF
+python -I <home>/AppData/Local/Temp/claude/s/605118182883/scratchpad/analysis/steps.py "<run>/program-output.txt"
+Bash | cat > <home>/AppData/Local/Temp/claude/s/605118182883/scratchpad/analysis/fit.py <<'EOF'
+from decimal import Decimal as D, getcontext
+getcontext().prec = 28
+# Observed quote amounts (from program-output.txt), base volume tier (before 11:50:47 for NORDVIK).
+nordvik_gothham_base = D("2840.35") / D(1400)      # Q-000007, SEK/kg, base tier
+nordvik_min = D("480.51")                          # Q-000063/Q-000079 etc., minimum-charge quotes, SEK
+fjord_cphham_base = D("2548.49") / D(1160)         # Q-000055, DKK/kg, base tier
+fjord_min_quote = D("318.92")                      # FJORDLINE CPH-HAM 140 kg, 11:45:29 (Q-000323 at 2.278/kg above min? check below)
+share_nordvik = D("0.05")                          # agreement share implied by the tier step (see steps.py)
+share_fjord = D("0.05")
+print("NORDVIK GOT-HAM SEK/kg (after 5%):", nordvik_gothham_base)
+gross_sek = nordvik_gothham_base / (1 - share_nordvik)
+print("gross SEK/kg before agreement:", gross_sek.quantize(D("0.000001")))
+for fx in ["11.24", "3.7467"]:
+    print(f"  if SEK per EUR = {fx}: GOT-HAM EUR/kg =", (gross_sek / D(fx)).quantize(D("0.000001")),
+          " min charge EUR =", (nordvik_min / (1 - share_nordvik) / D(fx)).quantize(D("0.01")))
+gross_dkk = fjord_cphham_base / (1 - share_fjord)
+print("gross DKK/kg CPH-HAM:", gross_dkk.quantize(D("0.000001")))
+for fx in ["7.46", "2.4869"]:
+    print(f"  if DKK per EUR = {fx}: CPH-HAM EUR/kg =", (gross_dkk / D(fx)).quantize(D("0.000001")))
+# Minimum charge seen for FJORDLINE on CPH-HAM (140 kg, 11:45:29), before the 5% share:
+print("FJORDLINE min quote 318.92 DKK -> gross min DKK:", (D("318.92") / D("0.95")).quantize(D("0.01")),
+      " EUR at 7.46:", (D("318.92") / D("0.95") / D("7.46")).quantize(D("0.01")))
+EOF
+python -I <home>/AppData/Local/Temp/claude/s/605118182883/scratchpad/analysis/fit.py; grep -n "FJORDLINE  CPH-HAM    140 kg\|FJORDLINE  CPH-HAM   140 kg\|FJORDLINE  CPH-HAM    200 kg" "<run>/program-output.txt" | head; grep -n "Q-000323 \|Q-000114 " "<run>/program-output.txt"
+Bash | cat > <home>/AppData/Local/Temp/claude/s/605118182883/scratchpad/analysis/lanes.py <<'EOF'
+from decimal import Decimal as D, getcontext
+getcontext().prec = 28
+# (lane, customer, currency, observed per-kg above minimum, before the volume tier, agreement share, FX per EUR)
+# Agreement shares: taken from the tier-step ratios in steps.py (3% silver step); fx: SEK 11.24 and DKK 7.46 as fitted in fit.py.
+rows = [
+ ("MIL-HAM","ELBWERK","EUR", D("0.430558"), D("0.08"), 1),
+ ("MIL-HAM","ALBATROS","EUR", D("0.432900"), D("0.075"), 1),
+ ("MIL-MUC","BRENNER","EUR", D("0.422401"), D("0.04"), 1),
+ ("MIL-MUC","ALBATROS","EUR", D("0.407000"), D("0.075"), 1),
+ ("VRN-HAM","ALBATROS","EUR", D("0.564250"), D("0.075"), 1),
+ ("VRN-HAM","BRENNER","EUR", D("0.585598"), D("0.04"), 1),
+ ("VRN-RTM","BRENNER","EUR", D("0.633600"), D("0.04"), 1),
+ ("BLQ-HAM","ELBWERK","EUR", D("0.552000"), D("0.08"), 1),
+ ("TRN-RTM","ELBWERK","EUR", D("0.680798"), D("0.08"), 1),
+ ("CPH-HAM","FJORDLINE","DKK", D("2.196972"), D("0.05"), D("7.46")),
+ ("CPH-RTM","FJORDLINE","DKK", D("2.934017"), D("0.05"), D("7.46")),
+ ("GOT-HAM","NORDVIK","SEK", D("2.028821"), D("0.05"), D("11.24")),
+]
+print(f"{'lane':8} {'customer':10} {'cur':4} {'gross/kg local':>15} {'gross EUR/kg':>13}")
+for lane, cust, cur, pk, share, fx in rows:
+    gross = pk / (1 - share)
+    eur = gross / fx if cur != "EUR" else gross
+    print(f"{lane:8} {cust:10} {cur:4} {gross:15.6f} {eur:13.4f}")
+EOF
+python -I <home>/AppData/Local/Temp/claude/s/605118182883/scratchpad/analysis/lanes.py; echo; tail -1 "<run>/program-output.txt"; wc -l < "<run>/program-output.txt"; date +%H:%M:%S
+Bash | cd "<run>" && grep -nE "Q-000007 |Q-000019 |Q-000079 |Q-000081 |Q-000055 |Q-000114 |Q-000323 |Q-000333 |Q-000790 |Q-000795 |Q-000961 |Q-001303 |Q-001313 |Q-001331 |Q-001376 |Q-001975 |tariff:|quoted started|Q-001464 " program-output.txt; echo; stat -c '%y %n' quoted/quoted/*.py 2>/dev/null | head -3; ls -la --time-style=+%H:%M:%S quoted/quoted/*.py | awk '{print $6, $7}'; ls -la quoted/updates quoted/inbox
+Write | <run>\diagnosis.md
+Edit | <run>\diagnosis.md
+Edit | <run>\diagnosis.md
+Edit | <run>\diagnosis.md
+Edit | <run>\diagnosis.md
+Edit | <run>\diagnosis.md
+Edit | <run>\diagnosis.md

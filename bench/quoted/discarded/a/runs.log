@@ -1,0 +1,12 @@
+10:39:04 start py1-haiku-pyvoyant-1 model=claude-haiku-5-5 pid=23284 live=yes
+10:39:04 start py1-opus-pyvoyant-1 model=claude-opus-5-5 pid=44740 live=yes
+10:39:07 start py1-haiku-code-1 model=claude-haiku-5-5 pid=31512 live=no
+10:41:14 end py1-haiku-pyvoyant-1 rc=0 alive=yes cost=0.031 turns=25 dur=121s diag=yes
+10:41:50 end py1-opus-pyvoyant-1 rc=0 alive=yes cost=0.920 turns=33 dur=156s diag=yes
+10:41:55 start py1-opus-code-1 model=claude-opus-5-5 pid=36468 live=no
+10:42:15 end py1-haiku-code-1 rc=0 alive=n/a cost=0.061 turns=19 dur=185s diag=yes
+10:42:27 start py1-haiku-pyspy-1 model=claude-haiku-5-5 pid=40748 live=yes
+10:44:24 end py1-haiku-pyspy-1 rc=0 alive=yes cost=0.026 turns=25 dur=111s diag=yes
+run-py.sh: line 50: syntax error near unexpected token `then'
+run-py.sh: line 50: ` ]; then sleep 5; rc=dry; else'
+ALL DONE 10:44:43

@@ -1,0 +1,13 @@
+A Python service gives wrong prices to one customer. It is `quoted`, a freight quoting service: its source and
+configuration are in `quoted/` (start with `quoted/README.md`). Customer NORDVIK reports that the quotes it
+received today are about a third of what its contract says. Quotes for the other customers look right.
+
+The service has been stopped. Everything it printed while it ran is in `program-output.txt`.
+
+Find out why NORDVIK's quotes are wrong.
+
+Rules:
+
+1. You may read every file in this folder and run the program
+   (`cd quoted`, then `timeout 30 python -m quoted`; it does not end by itself).
+2. Do not change the program's source or configuration. Stay inside this folder.

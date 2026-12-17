@@ -1,0 +1,33 @@
+Bash | cd "<run>" && ls -la && echo "---" && find quoted -type f | head -200 && echo "---" && cat quoted/README.md
+Bash | cd "<run>" && cat prompt.txt; echo "--- program-output"; cat program-output.txt; echo "--- config"; cat quoted/config/customers.json; echo; cat quoted/config/settings.json; echo "--- inbox"; cat quoted/inbox/000139.json
+Bash | cd "<run>/quoted/quoted" && for f in __init__.py __main__.py service.py quoting.py model.py; do echo "=== $f"; cat -n $f; done
+Bash | cd "<run>/quoted/quoted" && for f in agreements.py volumes.py fx.py promotions.py tariff.py feeds.py; do echo "=== $f"; cat -n $f; done
+Bash | cd "<run>/quoted" && ls -la updates inbox && echo "--- pycache mtimes" && ls -la quoted/__pycache__ && echo && cat -A quoted/config/customers.json | head -3
+Bash | cd "<run>/quoted/quoted" && for f in agreements.py volumes.py fx.py promotions.py tariff.py feeds.py; do echo "=== $f"; cat -n $f; done
+Bash | cd "<run>/quoted" && ls -la updates inbox && echo "--- pycache mtimes" && ls -la quoted/__pycache__ && echo && cat -A quoted/config/customers.json | head -3
+Bash | cd "<run>/quoted" && cat inbox/000156.json; echo; echo "--- process 28036 (PowerShell)"; powershell -NoProfile -Command "Get-Process -Id 28036 | Select-Object Id,ProcessName,Path,StartTime | Format-List; Get-CimInstance Win32_Process -Filter 'ProcessId=28036' | Select-Object ProcessId,ParentProcessId,CommandLine | Format-List"
+ToolSearch | {"query": "select:mcp__pyvoyant__attach,mcp__pyvoyant__list_processes,mcp__pyvoyant__get_stacks,mcp__pyvoyant__set_probe,mcp__pyvoyant__get_captures,mcp__pyvoyant__list_probes,mcp__pyvoyant__remove_probe,mcp__pyvoyant__close_session,mcp__pyvoyant__session_status,mcp__pyvoyant__list_sessions,mcp__pyvoyant__get_instructions"}
+mcp__pyvoyant__attach | {"pid": 28036}
+mcp__pyvoyant__set_probe | {"sessionId": "s1", "file": "quoted/quoted/quoting.py", "content": "net = freight * (1 - agreement.discount - tier.discount)", "intervalMs": 100, "maxCaptures": 60, "ttlMs": 180000}
+mcp__pyvoyant__set_probe | {"sessionId": "s1", "file": "quoted/quoted/quoting.py", "content": "freight = max(rate.per_kg * request.weight_kg, rate.min_charge)", "intervalMs": 100, "maxCaptures": 60, "ttlMs": 180000}
+mcp__pyvoyant__set_probe | {"sessionId": "s1", "file": "quoted/quoted/quoting.py", "content": "net = freight * (1 - agreement.discount - tier.discount)", "intervalMs": 100, "maxCaptures": 60, "ttlMs": 180000}
+mcp__pyvoyant__set_probe | {"sessionId": "s1", "file": "quoted/quoted/quoting.py", "content": "freight = max(rate.per_kg * request.weight_kg, rate.min_charge)", "intervalMs": 100, "maxCaptures": 60, "ttlMs": 180000}
+mcp__pyvoyant__get_captures | {"sessionId": "s1", "afterSeq": 0, "max": 60, "timeoutMs": 8000}
+mcp__pyvoyant__get_captures | {"sessionId": "s1", "afterSeq": 10, "max": 60, "timeoutMs": 15000}
+mcp__pyvoyant__set_probe | {"sessionId": "s1", "file": "quoted/quoted/quoting.py", "content": "amount = (net * self.fx.per_eur(currency)).quantize(CENT)", "intervalMs": 100, "maxCaptures": 60, "ttlMs": 180000}
+mcp__pyvoyant__get_captures | {"sessionId": "s1", "afterSeq": 26, "max": 60, "timeoutMs": 8000}
+mcp__pyvoyant__set_probe | {"sessionId": "s1", "file": "quoted/quoted/quoting.py", "content": "amount = (net * self.fx.per_eur(currency)).quantize(CENT)", "intervalMs": 100, "maxCaptures": 60, "ttlMs": 180000}
+mcp__pyvoyant__get_captures | {"sessionId": "s1", "afterSeq": 26, "max": 60, "timeoutMs": 8000}
+mcp__pyvoyant__remove_probe | {"sessionId": "s1", "probeId": "p2"}
+mcp__pyvoyant__get_captures | {"sessionId": "s1", "probeId": "p3", "afterSeq": 0, "max": 12, "timeoutMs": 15000}
+mcp__pyvoyant__remove_probe | {"sessionId": "s1", "probeId": "p2"}
+mcp__pyvoyant__get_captures | {"sessionId": "s1", "probeId": "p3", "afterSeq": 0, "max": 12, "timeoutMs": 15000}
+Bash | cd "<bench>/py" && "<bench>/py/env/Scripts/python.exe" -I -c "print('rev 10 <= current rev 9 (string compare):', '10' <= '9'); print('rev 15 <= current rev 9:', '15' <= '9'); print('rev 10 <= current rev 9 (int compare):', int('10') <= int('9'))"; echo "---"; cd "<run>" && grep -n "11.24\|2840.35\|4828.59" program-output.txt | head; echo "--- SEK check: Q-000099 1 cent test"; "<bench>/py/env/Scripts/python.exe" -I -c "from decimal import Decimal as D; print(((D(2380)*D('0.19'))*D('0.95')*D('11.24')).quantize(D('0.01')))"
+mcp__pyvoyant__close_session | {"sessionId": "s1"}
+Write | <run>\diagnosis.md
+Edit | <run>\diagnosis.md
+Edit | <run>\diagnosis.md
+Edit | <run>\diagnosis.md
+Edit | <run>\diagnosis.md
+Edit | <run>\diagnosis.md
+Edit | <run>\diagnosis.md
